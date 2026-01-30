@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>FERREMAS - Panel de Ventas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f8f9fa; }
+    .card-ferremas { border-top: 5px solid #0d6efd; }
+  </style>
+</head>
+<body class="container py-5">
+<div class="row justify-content-center">
+  <div class="col-md-10">
+    <div class="card shadow card-ferremas">
+      <div class="card-header bg-white">
+        <h2 class="text-primary mb-0">🛒 FERREMAS - Sistema de Ventas</h2>
+        <p class="text-muted">Integración: DB Propia + WebPay + Banco Central</p>
+      </div>
+      <div class="card-body">
+        <h5>Catálogo de la "API Existente"</h5>
+        <table class="table table-hover mt-3">
+          <thead class="table-light">
+          <tr>
+            <th>Producto</th>
+            <th>Precio (CLP)</th>
+            <th>Acción</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td>Taladro Percutor Profesional</td>
+            <td>$45.000</td>
+            <td><button onclick="realizarVenta(45000, 'Juan Perez')" class="btn btn-sm btn-success">Comprar</button></td>
+          </tr>
+          <tr>
+            <td>Set de Herramientas 100pcs</td>
+            <td>$25.000</td>
+            <td><button onclick="realizarVenta(25000, 'Maria Lopez')" class="btn btn-sm btn-success">Comprar</button></td>
+          </tr>
+          </tbody>
+        </table>
+
+        <hr>
+        <h5>Resultado de la Orquestación (BFF)</h5>
+        <div id="resultado" class="alert alert-secondary mt-3" style="display:none; white-space: pre-wrap; font-family: monospace;">
+          Esperando transacción...
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  async function realizarVenta(total, cliente) {
+    const divResultado = document.getElementById('resultado');
+    divResultado.style.display = 'block';
+    divResultado.innerText = 'Procesando en microservicios...';
+
+    try {
+      const response = await fetch('/api/v1/ventas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ total: total, cliente: cliente })
+      });
+      const data = await response.json();
+
+      divResultado.className = 'alert alert-success mt-3';
+      divResultado.innerText = "✅ VENTA EXITOSA\n\n" +
+              "ID Venta: " + data.venta.id + "\n" +
+              "Token WebPay: " + data.pago.token_ws + "\n" +
+              "Valor Dólar: $" + data.conversion_extranjera.valor_cambio + "\n" +
+              "Total USD: $" + data.conversion_extranjera.total_dolares;
+    } catch (error) {
+      divResultado.className = 'alert alert-danger mt-3';
+      divResultado.innerText = 'Error al conectar con los servicios.';
+    }
+  }
+</script>
+</body>
+</html>
